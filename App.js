@@ -1,20 +1,36 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import { View, Text, StyleSheet } from "react-native";
-
+import AsyncStorage from "@react-native-async-storage/async-storage";
 
 import CampoEntrada from "./src/components/CampoEntrada";
 import ListaItens from "./src/components/ListaItens";
+
 
 export default function App() {
   const [texto, setTexto] = useState("");
   const [lista, setLista] = useState([]);
 
-  function adicionarItem() {
-    if (texto.trim() === "") {
-      return;
-    }
+  useEffect(() => {
+    carregarLista();
+  }, []);
 
-    setLista([...lista, texto]);
+  async function carregarLista() {
+      const listaSalva = await AsyncStorage.getItem("@minha_lista");
+      if (listaSalva !== null) {
+        setLista(JSON.parse(listaSalva));
+      }
+  }
+
+  async function salvarLista(novaLista) {
+      await AsyncStorage.setItem("@minha_lista", JSON.stringify(novaLista));
+  }
+
+  async function adicionarItem() {
+    const novaLista = [...lista, texto];
+
+    setLista(novaLista);
+    await salvarLista(novaLista);
+
     setTexto("");
   }
 
